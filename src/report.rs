@@ -188,6 +188,12 @@ pub fn text_styled(findings: &[Finding], show_info: bool, color: bool) -> String
     out
 }
 
+/// The verdict line `text` ends with, without colour or the hidden-info
+/// note: `breaking: ... (7 breaking, 1 warning, 0 info)`.
+pub fn verdict_line(findings: &[Finding]) -> String {
+    summary(findings)
+}
+
 fn summary(findings: &[Finding]) -> String {
     let warnings = count(findings, Severity::Warning);
     let allowed = match allowed(findings) {
@@ -410,6 +416,12 @@ mod tests {
             message: "m".into(),
             allowed: false,
         }
+    }
+
+    #[test]
+    fn verdict_line_matches_the_end_of_text() {
+        let f = [finding(Severity::Warning)];
+        assert!(text(&f, false).trim_end().ends_with(&verdict_line(&f)));
     }
 
     #[test]
