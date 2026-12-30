@@ -447,6 +447,17 @@ mod tests {
     }
 
     #[test]
+    fn rule_ids_link_to_the_docs_only_with_colour() {
+        let f = [finding(Severity::Breaking)];
+        assert!(!text(&f, false).contains("\x1b]8;;"));
+        let coloured = text_styled(&f, false, true);
+        assert!(
+            coloured.contains(&format!("\x1b]8;;{RULES_URL}#sg000\x1b\\SG000")),
+            "{coloured:?}"
+        );
+    }
+
+    #[test]
     fn allowed_findings_do_not_count() {
         let mut f = vec![finding(Severity::Breaking), finding(Severity::Info)];
         f[0].allowed = true;
