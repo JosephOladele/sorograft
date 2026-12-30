@@ -134,6 +134,15 @@ fn style(s: Severity) -> &'static str {
 
 const RESET: &str = "\x1b[0m";
 
+/// `rule` as an OSC 8 hyperlink to its section in docs/rules.md. Terminals
+/// that support OSC 8 make it clickable; others print the id unchanged.
+fn rule_link(rule: &str) -> String {
+    format!(
+        "\x1b]8;;{RULES_URL}#{}\x1b\\{rule}\x1b]8;;\x1b\\",
+        rule.to_lowercase()
+    )
+}
+
 /// Like [`text`], with the severity column and verdict coloured when
 /// `color` is true. The CLI turns colour on only for a terminal and when
 /// `NO_COLOR` is unset (<https://no-color.org>).
@@ -155,7 +164,11 @@ pub fn text_styled(findings: &[Finding], show_info: bool, color: bool) -> String
         out.push_str(&format!(
             "{}  {}  {:<9}  {:<w_sub$}  {}\n",
             paint(f.severity, format!("{:<8}", f.severity.to_string())),
-            f.rule,
+            if color {
+                rule_link(f.rule)
+            } else {
+                f.rule.to_string()
+            },
             f.area.to_string(),
             f.subject,
             if f.allowed {
